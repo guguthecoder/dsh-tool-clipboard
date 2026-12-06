@@ -16,16 +16,16 @@
 // backtick characters and no dollar-brace interpolation (scripts/check.mjs
 // enforces it).
 window.__ModuleLoader__.load({
-  id: 'dsh-clipboard',
+  id: 'dsh-tool-clipboard',
   factory(require) {
     const React = require('react');
     const h = React.createElement;
 
-    const NS = 'dsh-clipboard';
+    const NS = 'dsh-tool-clipboard';
     // The sidebar entry id and the main-panel key are the same string: the host
     // dispatches the panel by the list id the sidebar row registered.
-    const PANEL_ID = 'dsh-clipboard';
-    const STORAGE_KEY = 'dsh-clipboard:v1';
+    const PANEL_ID = 'dsh-tool-clipboard';
+    const STORAGE_KEY = 'dsh-tool-clipboard:v1';
     const FLASH_MS = 1600;
     const MAX_ITEMS = 50;
     const MAX_CHARS = 20000;
@@ -580,7 +580,7 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots', 'locale'],
       apply(ctx) {
-        ctx.effect(() => ctx.locale.register(NS, DICT), 'dsh-clipboard: dictionaries');
+        ctx.effect(() => ctx.locale.register(NS, DICT), 'dsh-tool-clipboard: dictionaries');
         const t = ctx.locale.bind(NS);
 
         // Each inject() registration is disposed when the owning declaration

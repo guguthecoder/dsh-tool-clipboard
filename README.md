@@ -1,12 +1,14 @@
 <div align="center">
 
-# 📋 dsh-clipboard
+# 📋 dsh-tool-clipboard
 
 **A clipboard shelf in your DeepSeek Harness sidebar.**  
 Stash whatever is on your clipboard, then copy it back with one click — without touching the model, the session log, or the network.
 
-[![check](https://github.com/guguthecoder/dsh-clipboard/actions/workflows/test.yml/badge.svg)](https://github.com/guguthecoder/dsh-clipboard/actions/workflows/test.yml)
-[![license](https://img.shields.io/github/license/guguthecoder/dsh-clipboard)](LICENSE)
+[![npm version](https://img.shields.io/npm/v/dsh-tool-clipboard)](https://www.npmjs.com/package/dsh-tool-clipboard)
+[![npm downloads](https://img.shields.io/npm/dm/dsh-tool-clipboard)](https://www.npmjs.com/package/dsh-tool-clipboard)
+[![license](https://img.shields.io/github/license/guguthecoder/dsh-tool-clipboard)](LICENSE)
+[![check](https://github.com/guguthecoder/dsh-tool-clipboard/actions/workflows/test.yml/badge.svg)](https://github.com/guguthecoder/dsh-tool-clipboard/actions/workflows/test.yml)
 
 </div>
 
@@ -23,9 +25,9 @@ What it removes is the small friction of "copy → find a scratch place → copy
 - **Sidebar entry** — a clipboard icon in the left rail (after Schedules / Context), opening its own page.
 - **Two ways in** — paste into the box and press `Ctrl+Enter`, or click **Read clipboard** (`navigator.clipboard.readText()`, called from a click). If the browser refuses the read, the status line says so and the paste path still works.
 - **Stash list** — newest first, with a timestamp; **Copy** writes it back to the system clipboard, long entries expand/collapse, **Delete** removes one, **Clear** empties all (two-step confirm).
-- **Browser-local** — items live in `localStorage` under `dsh-clipboard:v1`: at most 50 items, 20000 characters each. Nothing is uploaded and nothing is written into the session log.
+- **Browser-local** — items live in `localStorage` under `dsh-tool-clipboard:v1`: at most 50 items, 20000 characters each. Nothing is uploaded and nothing is written into the session log.
 - **Follows the host** — zh/en copy through the Client locale service, colors from `--dsw-alias-*` theme tokens, light and dark both covered.
-- **No desktop coupling** — a plain-JS client bundle: no build step, no React duplication, no Harness Client package imports.
+- **No build step** — a plain-JS client bundle: no React duplication, no Harness Client package imports.
 
 ## 🧩 How it works
 
@@ -35,21 +37,29 @@ What it removes is the small friction of "copy → find a scratch place → copy
 | `client.js` | One `__ModuleLoader__` factory registering two slots with the same id: `sidebar.panellist` (the icon) and `main` (the page). The host owns the sidebar button and selects the matching panel key on click. |
 | `locale/*.json` | Plugin Manager display title and description. UI copy lives in the client half's dictionaries. |
 
-The note about read permission above is why the paste path exists: paste is native to the focused textarea, while `readText()` needs the browser (or Electron's permission handler) to allow clipboard-read.
+The read-permission note above is why the paste path exists: paste is native to the focused textarea, while `readText()` needs the browser (or Electron's permission handler) to allow clipboard-read.
 
 ## 📦 Install
 
-Nothing is published to npm: this package is meant to be installed from a checkout.
-
 ```bash
-git clone https://github.com/guguthecoder/dsh-clipboard.git
+dsh plugin --profile <your-profile> add dsh-tool-clipboard
 ```
 
-Then install it into your DSH profile as a bundle — with DSH's plugin manager (`install_bundle`, target = the absolute path of the checkout), or by asking a DSH session to do so. The client half hot-loads; if the sidebar icon does not appear, hard-refresh the page once (`Ctrl+Shift+R`).
+or with DSH's plugin manager (`install_bundle`), targeting the package name.
+
+From a checkout instead:
+
+```bash
+git clone https://github.com/guguthecoder/dsh-tool-clipboard.git
+```
+
+then install that directory as a bundle.
+
+The client half hot-loads; if the sidebar icon does not appear, hard-refresh the page once (`Ctrl+Shift+R`).
 
 Requirements: a DSH build that declares the `sidebar.panellist` and `main` slots (verified on `0.2.1-rc.3`).
 
-Uninstall: remove the bundle from the plugin manager (`remove_bundle`), or turn the row off on the Plugins page.
+Uninstall: remove the bundle from the plugin manager, or turn the row off on the Plugins page.
 
 ## 🕹 Usage
 
@@ -61,7 +71,7 @@ Uninstall: remove the bundle from the plugin manager (`remove_bundle`), or turn 
 
 ## 🔐 Data
 
-- Storage: this browser's `localStorage`, key `dsh-clipboard:v1`.
+- Storage: this browser's `localStorage`, key `dsh-tool-clipboard:v1`.
 - Caps: 50 items × 20000 characters (oldest are dropped, long text is truncated).
 - Not synced across browsers or machines; clearing site data removes it.
 - The plugin never sends the shelf to the Host, the model, or any network endpoint.
@@ -74,7 +84,7 @@ node scripts/check.mjs
 
 The check executes the bundle the way the page does — classic-script evaluation, `factory(require)`, `apply()`, then one render of the icon and of both panel states (populated and empty) — and asserts the house rules the check can see: an intact stylesheet template, one shared id for the sidebar row and the panel, a locale-aware row label, theme tokens only (no literal hex colors), balanced zh/en dictionaries.
 
-CI runs the same script on every push.
+CI runs the same script on every push and pull request.
 
 ## 📄 License
 

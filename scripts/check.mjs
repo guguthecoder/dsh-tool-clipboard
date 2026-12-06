@@ -21,9 +21,9 @@ const root = path.join(here, '..');
 const failures = [];
 const fail = (message) => failures.push(message);
 
-const PANEL_ID = 'dsh-clipboard';
-const NS = 'dsh-clipboard';
-const STORAGE_KEY = 'dsh-clipboard:v1';
+const PANEL_ID = 'dsh-tool-clipboard';
+const NS = 'dsh-tool-clipboard';
+const STORAGE_KEY = 'dsh-tool-clipboard:v1';
 
 // ---- 1. manifest, locale resources, icon -------------------------------------
 const readJson = (rel) => {

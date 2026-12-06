@@ -3,5 +3,5 @@
 # package.json makes the Web app load ./client.js as the browser half, which
 # owns the sidebar row and the panel.
 - insert:
-    - id: dsh-clipboard
-      name: dsh-clipboard
+    - id: dsh-tool-clipboard
+      name: dsh-tool-clipboard

@@ -1,12 +1,14 @@
 <div align="center">
 
-# 📋 dsh-clipboard
+# 📋 dsh-tool-clipboard
 
 **左侧栏剪贴板暂存** —— 把剪贴板里的东西存下来，需要时一键复制回去。  
 不进模型、不写会话记录、不发网络请求。
 
-[![check](https://github.com/guguthecoder/dsh-clipboard/actions/workflows/test.yml/badge.svg)](https://github.com/guguthecoder/dsh-clipboard/actions/workflows/test.yml)
-[![license](https://img.shields.io/github/license/guguthecoder/dsh-clipboard)](LICENSE)
+[![npm version](https://img.shields.io/npm/v/dsh-tool-clipboard)](https://www.npmjs.com/package/dsh-tool-clipboard)
+[![npm downloads](https://img.shields.io/npm/dm/dsh-tool-clipboard)](https://www.npmjs.com/package/dsh-tool-clipboard)
+[![license](https://img.shields.io/github/license/guguthecoder/dsh-tool-clipboard)](LICENSE)
+[![check](https://github.com/guguthecoder/dsh-tool-clipboard/actions/workflows/test.yml/badge.svg)](https://github.com/guguthecoder/dsh-tool-clipboard/actions/workflows/test.yml)
 
 </div>
 
@@ -23,9 +25,9 @@
 - **左栏入口** —— 左侧栏一个剪贴板图标（排在「自动化任务 / 上下文洞察」之后），点开是独立页面。
 - **两条存入路径** —— 粘贴到输入框按 `Ctrl+Enter`；或点「读取剪贴板」（`navigator.clipboard.readText()`，由点击触发）。浏览器拒绝授权时状态位会说明，粘贴路径不受影响。
 - **暂存列表** —— 新的在上面、带时间；「复制」写回系统剪贴板，长内容可展开/收起，「删除」单条，「清空」需二次确认。
-- **只存在浏览器里** —— `localStorage` 的 `dsh-clipboard:v1`，最多 50 条、每条 20000 字；不上传，也不写进会话记录。
+- **只存在浏览器里** —— `localStorage` 的 `dsh-tool-clipboard:v1`，最多 50 条、每条 20000 字；不上传，也不写进会话记录。
 - **跟宿主同一套观感** —— 中英文案走 Client locale 服务，配色只用 `--dsw-alias-*` 主题 token，深浅色都覆盖。
-- **不依赖桌面端** —— 纯 JS 客户端 bundle：无构建步骤、不重复打包 React、不引用任何 Harness Client 包。
+- **无构建步骤** —— 纯 JS 客户端 bundle：不重复打包 React、不引用任何 Harness Client 包。
 
 ## 🧩 怎么工作
 
@@ -39,17 +41,25 @@
 
 ## 📦 安装
 
-没有发布到 npm，安装方式是「克隆 + 按 bundle 装进 profile」。
-
 ```bash
-git clone https://github.com/guguthecoder/dsh-clipboard.git
+dsh plugin --profile <你的 profile> add dsh-tool-clipboard
 ```
 
-然后把该目录作为 bundle 装进你的 DSH profile —— 用 DSH 的 plugin manager（`install_bundle`，target 指向克隆下来的绝对路径），或让一个 DSH 会话帮你装。客户端模块走热加载；若左栏没出现图标，强制刷新一次页面（`Ctrl+Shift+R`）。
+或用 DSH 的 plugin manager（`install_bundle`，target 指向包名）。
+
+从源码装也可以：
+
+```bash
+git clone https://github.com/guguthecoder/dsh-tool-clipboard.git
+```
+
+然后把这个目录作为 bundle 装进 profile。
+
+客户端模块走热加载；若左栏没出现图标，强制刷新一次页面（`Ctrl+Shift+R`）。
 
 要求：DSH 版本要声明 `sidebar.panellist` 与 `main` 两个槽位（在 `0.2.1-rc.3` 上验证过）。
 
-卸载：plugin manager 里 `remove_bundle`，或在插件管理页关掉这一行。
+卸载：plugin manager 里移除，或在插件管理页关掉这一行。
 
 ## 🕹 用法
 
@@ -61,7 +71,7 @@ git clone https://github.com/guguthecoder/dsh-clipboard.git
 
 ## 🔐 数据
 
-- 存储：当前浏览器的 `localStorage`，键 `dsh-clipboard:v1`。
+- 存储：当前浏览器的 `localStorage`，键 `dsh-tool-clipboard:v1`。
 - 上限：50 条 × 每条 20000 字（超出丢弃最旧的，长文本截断）。
 - 不跨浏览器 / 机器同步；清站点数据即清空。
 - 插件不会把暂存内容发给 Host、模型或任何网络端点。
@@ -74,7 +84,7 @@ node scripts/check.mjs
 
 这个检查按页面真实的加载顺序执行 bundle：经典脚本求值 → `factory(require)` → `apply()` → 图标渲染一次、面板「有内容 / 空」两种状态各渲染一次；并断言能查到的规矩：样式表模板完整、侧栏行与面板共用一个 id、label 随语言变化、只用主题 token（没有写死颜色）、中英字典键集一致。
 
-CI 每次推送都跑同一个脚本。
+CI 每次推送和 PR 都跑同一个脚本。
 
 ## 📄 License
 

@@ -1,8 +1,7 @@
 {
-  "name": "dsh-clipboard",
+  "name": "dsh-tool-clipboard",
   "version": "1.0.0",
-  "private": true,
-  "description": "左侧栏剪贴板暂存：把剪贴板内容存下来，需要时一键复制回去。 · A left-sidebar clipboard shelf for the DeepSeek Harness Web UI: stash clipboard contents and copy them back with one click.",
+  "description": "左侧栏剪贴板暂存：把剪贴板内容存下来，需要时一键复制回去。 · A clipboard shelf in the left sidebar of the DeepSeek Harness Web UI: stash clipboard contents and copy them back with one click.",
   "type": "module",
   "license": "MIT",
   "keywords": [
@@ -17,12 +16,12 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/guguthecoder/dsh-clipboard.git"
+    "url": "git+https://github.com/guguthecoder/dsh-tool-clipboard.git"
   },
   "bugs": {
-    "url": "https://github.com/guguthecoder/dsh-clipboard/issues"
+    "url": "https://github.com/guguthecoder/dsh-tool-clipboard/issues"
   },
-  "homepage": "https://github.com/guguthecoder/dsh-clipboard#readme",
+  "homepage": "https://github.com/guguthecoder/dsh-tool-clipboard#readme",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
