@@ -1,0 +1,50 @@
+{
+  "name": "dsh-clipboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "左侧栏剪贴板暂存：把剪贴板内容存下来，需要时一键复制回去。 · A left-sidebar clipboard shelf for the DeepSeek Harness Web UI: stash clipboard contents and copy them back with one click.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "deepseek",
+    "deepseek-harness",
+    "cordis",
+    "plugin",
+    "clipboard",
+    "ui",
+    "sidebar"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/guguthecoder/dsh-clipboard.git"
+  },
+  "bugs": {
+    "url": "https://github.com/guguthecoder/dsh-clipboard/issues"
+  },
+  "homepage": "https://github.com/guguthecoder/dsh-clipboard#readme",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "README.zh.md",
+    "LICENSE",
+    "scripts/*.mjs"
+  ],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}

@@ -1,0 +1,7 @@
+# Bundle patch layer: the row loads the package's main entry as the Host half
+# (a plain Cordis plugin, no Host work here); the `dsh.client` declaration in
+# package.json makes the Web app load ./client.js as the browser half, which
+# owns the sidebar row and the panel.
+- insert:
+    - id: dsh-clipboard
+      name: dsh-clipboard
