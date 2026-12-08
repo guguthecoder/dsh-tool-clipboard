@@ -1,4 +1,4 @@
-// Pre-install check for the Clipboard bundle.
+// Pre-install check for the Notepad bundle.
 //
 // A dynamic Client half is not compiled and not type-checked, and its errors do
 // not surface at install time: the page only fails when it evaluates the module
@@ -6,10 +6,10 @@
 // classic-script evaluation, then factory(require), then apply(), then one
 // render of each registered component — and fails loudly before installation.
 //
-// It also enforces what the check can see: the stylesheet is one intact
-// template literal, its colours are theme tokens (no literal hex), the sidebar
-// row and the panel share one id, the row label reads the active locale on
-// every call, and the panel renders both the populated and the empty state.
+// It also checks the states that matter here: a populated notepad, an empty one,
+// and the migration from the previous clipboard-shelf generation. Plus the house
+// rules the check can see: an intact stylesheet template, one shared id for the
+// sidebar row and the panel, a locale-aware row label, theme tokens only.
 //
 // Run: node scripts/check.mjs
 import fs from 'node:fs';
@@ -21,9 +21,10 @@ const root = path.join(here, '..');
 const failures = [];
 const fail = (message) => failures.push(message);
 
-const PANEL_ID = 'dsh-tool-clipboard';
-const NS = 'dsh-tool-clipboard';
-const STORAGE_KEY = 'dsh-tool-clipboard:v1';
+const PANEL_ID = 'dsh-tool-notepad';
+const NS = 'dsh-tool-notepad';
+const STORAGE_KEY = 'dsh-tool-notepad:v1';
+const LEGACY_KEY = 'dsh-tool-clipboard:v1';
 
 // ---- 1. manifest, locale resources, icon -------------------------------------
 const readJson = (rel) => {
@@ -47,6 +48,7 @@ for (const rel of ['index.js', 'client.js', 'cordis.patch.yml', 'icon.svg', 'loc
   if (!fs.existsSync(path.join(root, rel))) fail(`missing file: ${rel}`);
 }
 if (manifest !== undefined) {
+  if (manifest.name !== PANEL_ID) fail(`package name is ${manifest.name}, expected ${PANEL_ID}`);
   const exportsMap = manifest.exports ?? {};
   for (const key of ['.', './client', './locale/*.json', './icon']) {
     if (exportsMap[key] === undefined) fail(`package.json exports is missing ${key}`);
@@ -220,9 +222,9 @@ if (registration !== undefined) {
 
       // The label must read the active locale on every call.
       const label = row.options.label;
-      if (label() !== '剪贴板') fail(`sidebar label in zh is ${label()}, expected 剪贴板`);
+      if (label() !== '笔记本') fail(`sidebar label in zh is ${label()}, expected 笔记本`);
       locale.setActive('en');
-      if (label() !== 'Clipboard') fail(`sidebar label in en is ${label()}, expected Clipboard`);
+      if (label() !== 'Notepad') fail(`sidebar label in en is ${label()}, expected Notepad`);
       locale.setActive('zh');
 
       const injected = panel.options.inject();
@@ -240,17 +242,26 @@ if (registration !== undefined) {
       if (iconElement?.props?.stroke !== 'currentColor') fail('sidebar icon must stroke with currentColor');
       if (iconElement?.props?.['aria-hidden'] !== true) fail('sidebar icon must be aria-hidden');
 
-      // ---- 7. the panel renders, seeded and empty --------------------------
+      // ---- 7. storage stand-in with a write journal ------------------------
       const store = new Map();
-      const installStorage = (content) => {
+      const journal = [];
+      const installStorage = (entries) => {
         store.clear();
-        if (content !== undefined) store.set(STORAGE_KEY, content);
+        journal.length = 0;
+        for (const [key, value] of Object.entries(entries ?? {})) store.set(key, value);
         try {
           Object.defineProperty(globalThis, 'localStorage', {
             configurable: true,
             value: {
               getItem: (key) => (store.has(key) ? store.get(key) : null),
-              setItem: (key, value) => store.set(key, value),
+              setItem: (key, value) => {
+                journal.push(['set', key]);
+                store.set(key, value);
+              },
+              removeItem: (key) => {
+                journal.push(['remove', key]);
+                store.delete(key);
+              },
             },
           });
         } catch {
@@ -280,41 +291,67 @@ if (registration !== undefined) {
         return { strings, elements };
       };
 
-      // 7a. populated shelf
-      const seededAt = Date.now() - 60 * 1000;
-      installStorage(JSON.stringify([{ id: 'seed-1', text: 'clipboard sample', at: seededAt }]));
-      let seeded;
-      try {
-        seeded = collect(panel.component({ locale }));
-      } catch (error) {
-        fail(`panel render (populated) threw: ${error.message}`);
-      }
-      if (seeded !== undefined) {
-        const buttons = seeded.elements.filter((element) => element.type === 'button');
-        const labels = buttons.map((button) => (button.children ?? []).join(''));
-        for (const text of ['读取剪贴板', '存入', '清空', '复制', '删除']) {
+      const labelsOf = (elements) => elements
+        .filter((element) => element.type === 'button')
+        .map((button) => (button.children ?? []).join(''));
+
+      const render = () => {
+        try {
+          return collect(panel.component({ locale }));
+        } catch (error) {
+          fail(`panel render threw: ${error.message}`);
+          return undefined;
+        }
+      };
+
+      // 7a. populated notepad
+      const now = Date.now() - 60 * 1000;
+      const firstNote = { id: 'note-1', text: 'First note\nline two', createdAt: now, updatedAt: now };
+      const secondNote = { id: 'note-2', text: 'Second note', createdAt: now + 1, updatedAt: now + 1 };
+      installStorage({
+        [STORAGE_KEY]: JSON.stringify({ notes: [firstNote, secondNote], selectedId: 'note-1' }),
+      });
+      const populated = render();
+      if (populated !== undefined) {
+        const buttons = populated.elements.filter((element) => element.type === 'button');
+        const labels = labelsOf(populated.elements);
+        for (const text of ['新建', '插入剪贴板', '删除']) {
           if (!labels.includes(text)) fail(`populated panel is missing the ${text} button`);
         }
-        if (!seeded.strings.includes('暂存 · 1')) {
-          fail(`populated panel list label is ${JSON.stringify(seeded.strings.find((text) => text.startsWith('暂存')))}`);
+        if (buttons.length !== 5) fail(`populated panel should render 5 buttons (new, insert, delete, 2 notes), got ${buttons.length}`);
+        if (!populated.strings.includes('笔记 · 2')) {
+          fail(`notes count label is ${JSON.stringify(populated.strings.find((text) => text.startsWith('笔记')))}`);
         }
-        if (!seeded.strings.includes('clipboard sample')) fail('populated panel does not render the stored item text');
-        if (!seeded.strings.some((text) => /\d/.test(text) && text !== '暂存 · 1')) fail('stored item shows no timestamp');
-        const stash = buttons.find((button) => (button.children ?? []).join('') === '存入');
-        if (stash?.props?.disabled !== true) fail('stash button must be disabled while the editor is empty');
-        const clear = buttons.find((button) => (button.children ?? []).join('') === '清空');
-        if (clear?.props?.disabled === true) fail('clear button must be enabled when items exist');
+        if (!populated.strings.includes('First note')) fail('note list does not show the first note title');
+        if (!populated.strings.includes('Second note')) fail('note list does not show the second note title');
 
-        const styles = seeded.elements.filter((element) => element.type === 'style');
+        const textarea = populated.elements.find((element) => element.type === 'textarea');
+        if (textarea === undefined) fail('populated panel must render the editor <textarea>');
+        if (textarea?.props?.value !== 'First note\nline two') fail('editor must show the selected note');
+        if (typeof textarea?.props?.onChange !== 'function') fail('textarea needs an onChange handler');
+        if (typeof textarea?.props?.onKeyDown !== 'function') fail('textarea needs the Ctrl+Enter handler');
+
+        if (!populated.strings.includes('19 字')) {
+          fail(`character count is ${JSON.stringify(populated.strings.find((text) => text.endsWith(' 字')))}`);
+        }
+        if (!populated.strings.includes('本地保存')) fail('populated panel does not render the save status');
+        if (populated.strings.includes('还没有笔记')) fail('populated panel must not render the empty state');
+
+        const styles = populated.elements.filter((element) => element.type === 'style');
         if (styles.length !== 1) fail(`panel must render exactly one <style>, got ${styles.length}`);
         const css = String(styles[0]?.children?.[0] ?? '');
-        for (const marker of ['.clip-page', '.clip-inner', '.clip-composer', '.clip-input', '.clip-item', '.clip-text', '.clip-empty']) {
+        for (const marker of [
+          '.note-page', '.note-inner', '.note-grid', '.note-side', '.note-item',
+          '.note-editor', '.note-input', '.note-bar', '.note-empty',
+          '@media (max-width: 760px)',
+        ]) {
           if (!css.includes(marker)) fail(`stylesheet is missing ${marker}`);
         }
         for (const token of [
           'var(--dsw-alias-label-primary)',
           'var(--dsw-alias-label-secondary)',
           'var(--dsw-alias-border-l1)',
+          'var(--dsw-alias-border-l2)',
           'var(--dsw-alias-bg-layer-1)',
           'var(--dsw-alias-bg-layer-2)',
           'var(--dsw-alias-brand-primary)',
@@ -324,26 +361,32 @@ if (registration !== undefined) {
           if (!css.includes(token)) fail(`stylesheet is missing theme token ${token}`);
         }
         if (/#[0-9a-fA-F]{3,8}\b/.test(css)) fail('stylesheet contains a literal hex colour; use --dsw-alias-* tokens');
-        if (css.length < 1600) fail(`stylesheet is only ${css.length} characters, looks truncated`);
+        if (css.length < 2500) fail(`stylesheet is only ${css.length} characters, looks truncated`);
       }
 
-      // 7b. empty shelf
-      installStorage(undefined);
-      let empty;
-      try {
-        empty = collect(panel.component({ locale }));
-      } catch (error) {
-        fail(`panel render (empty) threw: ${error.message}`);
-      }
+      // 7b. empty notepad
+      installStorage({});
+      const empty = render();
       if (empty !== undefined) {
-        if (!empty.strings.includes('还没有暂存内容')) fail('empty panel does not render the empty-state title');
-        if (!empty.strings.includes('暂存 · 0')) fail('empty panel list label is not 暂存 · 0');
-        const labels = empty.elements
-          .filter((element) => element.type === 'button')
-          .map((button) => (button.children ?? []).join(''));
-        if (!labels.includes('读取剪贴板')) fail('empty panel is missing the read-clipboard button');
-        if (!labels.includes('存入')) fail('empty panel is missing the stash button');
-        if (!labels.includes('清空')) fail('empty panel is missing the clear button');
+        if (!empty.strings.includes('还没有笔记')) fail('empty panel does not render the empty-state title');
+        if (!empty.strings.includes('笔记 · 0')) fail('empty panel notes count is not 笔记 · 0');
+        const labels = labelsOf(empty.elements);
+        if (!labels.includes('新建')) fail('empty panel is missing the new-note button');
+        if (empty.elements.some((element) => element.type === 'textarea')) fail('empty panel must not render an editor');
+      }
+
+      // 7c. migration from the clipboard-shelf generation
+      installStorage({
+        [LEGACY_KEY]: JSON.stringify([{ id: 'old-1', text: 'stashed text', at: now }]),
+      });
+      const migrated = render();
+      if (migrated !== undefined) {
+        if (!migrated.strings.includes('笔记 · 1')) fail('legacy shelf items were not migrated into a note');
+        const textarea = migrated.elements.find((element) => element.type === 'textarea');
+        if (textarea?.props?.value !== 'stashed text') fail('migrated note does not carry the stashed text');
+        if (typeof store.get(STORAGE_KEY) !== 'string') fail('migration must persist the new state under the new key');
+        if (store.has(LEGACY_KEY)) fail('migration must remove the old clipboard key');
+        if (!journal.some(([action, key]) => action === 'set' && key === STORAGE_KEY)) fail('migration did not write the new key');
       }
 
       // ---- 8. dictionaries are complete and bilingual ----------------------
@@ -356,7 +399,12 @@ if (registration !== undefined) {
         if (JSON.stringify(zhKeys) !== JSON.stringify(enKeys)) {
           fail(`zh/en dictionaries differ: zh=${zhKeys.join(',')} en=${enKeys.join(',')}`);
         }
-        for (const key of ['nav', 'title', 'subtitle', 'placeholder', 'stash', 'readClipboard', 'copy', 'delete', 'clear', 'emptyTitle']) {
+        for (const key of [
+          'nav', 'title', 'subtitle', 'newNote', 'notesLabel', 'untitled',
+          'insertClipboard', 'delete', 'confirmDelete', 'saved', 'saving',
+          'idle', 'error', 'chars', 'emptyTitle', 'emptyHint', 'placeholder',
+          'inserted', 'clipboardEmpty', 'clipboardDenied', 'deleted',
+        ]) {
           if (!(key in zh.dict) || !(key in en.dict)) fail(`dictionary is missing key ${key}`);
         }
       }
@@ -377,4 +425,4 @@ if (failures.length > 0) {
   for (const message of failures) console.error(' - ' + message);
   process.exit(1);
 }
-console.log('check ok: bundle executes, apply() installs the sidebar row and the panel, both states render, dictionaries balanced');
+console.log('check ok: bundle executes, apply() installs the sidebar row and the notepad, populated/empty/legacy states render, dictionaries balanced');

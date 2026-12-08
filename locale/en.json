@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Clipboard",
-    "description": "A clipboard shelf in the left sidebar: stash clipboard contents and copy them back with one click, in this browser only."
+    "title": "Notepad",
+    "description": "A multi-note notepad in the left sidebar: notes autosave in this browser, and clipboard text can be inserted into the current note."
   }
 }

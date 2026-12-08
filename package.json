@@ -1,7 +1,7 @@
 {
-  "name": "dsh-tool-clipboard",
-  "version": "1.0.0",
-  "description": "左侧栏剪贴板暂存：把剪贴板内容存下来，需要时一键复制回去。 · A clipboard shelf in the left sidebar of the DeepSeek Harness Web UI: stash clipboard contents and copy them back with one click.",
+  "name": "dsh-tool-notepad",
+  "version": "2.0.0",
+  "description": "左侧栏笔记本：多份笔记自动保存在当前浏览器里，可把剪贴板内容插入当前笔记。 · A multi-note notepad in the left sidebar of the DeepSeek Harness Web UI: notes autosave in this browser, and clipboard text can be inserted into the current note.",
   "type": "module",
   "license": "MIT",
   "keywords": [
@@ -10,18 +10,21 @@
     "deepseek-harness",
     "cordis",
     "plugin",
+    "notepad",
+    "notebook",
+    "notes",
     "clipboard",
     "ui",
     "sidebar"
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/guguthecoder/dsh-tool-clipboard.git"
+    "url": "git+https://github.com/guguthecoder/dsh-tool-notepad.git"
   },
   "bugs": {
-    "url": "https://github.com/guguthecoder/dsh-tool-clipboard/issues"
+    "url": "https://github.com/guguthecoder/dsh-tool-notepad/issues"
   },
-  "homepage": "https://github.com/guguthecoder/dsh-tool-clipboard#readme",
+  "homepage": "https://github.com/guguthecoder/dsh-tool-notepad#readme",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",

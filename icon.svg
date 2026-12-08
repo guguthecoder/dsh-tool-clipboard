@@ -1,8 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Clipboard">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Notepad">
   <rect x="4" y="4" width="56" height="56" rx="14" fill="#2b2620"/>
-  <rect x="17" y="15" width="30" height="38" rx="8" fill="#f2c14e"/>
-  <rect x="26" y="9" width="12" height="10" rx="3.5" fill="#d9a63c"/>
-  <rect x="24" y="27" width="16" height="3.4" rx="1.7" fill="#2b2620"/>
-  <rect x="24" y="35" width="12" height="3.4" rx="1.7" fill="#2b2620"/>
-  <rect x="24" y="43" width="14" height="3.4" rx="1.7" fill="#2b2620" opacity="0.55"/>
+  <rect x="19" y="12" width="28" height="40" rx="6" fill="#f2c14e"/>
+  <rect x="19" y="12" width="8" height="40" rx="6" fill="#d9a63c"/>
+  <rect x="31" y="22" width="11" height="3.2" rx="1.6" fill="#2b2620" opacity="0.8"/>
+  <rect x="31" y="30" width="11" height="3.2" rx="1.6" fill="#2b2620" opacity="0.6"/>
+  <rect x="31" y="38" width="7" height="3.2" rx="1.6" fill="#2b2620" opacity="0.45"/>
+  <path d="M13 20h4M13 32h4M13 44h4" stroke="#f2c14e" stroke-width="2.6" stroke-linecap="round"/>
 </svg>
